@@ -1,0 +1,22 @@
+name: invoice-reconcile
+version: 1.3.0
+owner: accounts-payable-platform
+tier: 3
+input:
+  type: object
+  required: [document_uri, supplier_id]
+  properties:
+    document_uri: {type: string, pattern: "^s3://invoices/"}
+    supplier_id: {type: string, pattern: "^SUP-[0-9]{6}$"}
+  additionalProperties: false
+tools:
+  - mcp://erp/purchase-orders.read
+  - mcp://erp/invoices.draft
+  - mcp://policy/spend.check
+limits: {timeout_seconds: 120, network: [erp.internal]}
+output:
+  type: object
+  required: [invoice_id, status]
+  properties:
+    invoice_id: {type: string}
+    status: {enum: [matched, needs_review, rejected]}
